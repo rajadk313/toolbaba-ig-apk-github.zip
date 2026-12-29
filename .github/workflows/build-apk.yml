@@ -9,27 +9,27 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
-      - name: Setup Gradle Wrapper if missing
+      - name: Download Gradle 8.9 and Build APK
         run: |
-          if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
-            sudo apt-get update && sudo apt-get install -y gradle
-            gradle wrapper --gradle-version 8.9 --distribution-type bin
-          fi
-          chmod +x gradlew
+          curl -fsSL https://services.gradle.org/distributions/gradle-8.9-bin.zip -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+          chmod +x /tmp/gradle-8.9/bin/gradle
+          /tmp/gradle-8.9/bin/gradle assembleDebug --no-daemon
 
-      - name: Build Debug APK
-        run: ./gradlew assembleDebug
-
-      - uses: actions/upload-artifact@v4
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: ig-downloader-apk
           path: app/build/outputs/apk/debug/app-debug.apk
